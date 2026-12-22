@@ -13,7 +13,6 @@ typedef struct {
     Instruction *items;
     size_t count;
     size_t capacity;
-    int8_t error;
 } InstructionList;
 
 struct Instruction {
@@ -36,4 +35,14 @@ typedef struct {
     const char *error;
 } Parser;
 
-Program parse(Lexer *lexer);
+typedef enum {
+    PARSE_OK = 0,
+    PARSE_OUT_OF_MEMORY,
+    PARSE_CAPACITY_EXCEEDED,
+    PARSE_UNEXPECTED_ITEM_IN_BAGGING_AREA,
+    PARSE_UNEXPECTED_CLOSING_BRACKET,
+    PARSE_UNCLOSED_LOOP
+} ParseResult;
+
+ParseResult parse(Lexer *lexer, Program *out);
+void free_program(Program *program);
