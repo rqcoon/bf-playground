@@ -1,7 +1,6 @@
 typedef enum {
     Move,
     Change,
-    Loop,
     Put,
     Get,
     Loop

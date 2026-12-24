@@ -63,7 +63,6 @@ bool append_op(InstructionList *list, InstructionType type, int32_t offset) {
 }
 
 ParseResult parse_instructions(Parser *parser, InstructionList *out, bool in, size_t capacity) {
-    
     *out = (InstructionList){0};
 
     if (capacity > 0) {
