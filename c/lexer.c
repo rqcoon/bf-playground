@@ -1,6 +1,8 @@
+#include <stddef.h>
+
 #include "lexer.h"
 
-char peek(Lexer *lexer) {
+char lpeek(Lexer *lexer) {
     if (lexer->cursor >= lexer->length) {
         return '\0';
     }
@@ -8,7 +10,7 @@ char peek(Lexer *lexer) {
     return lexer->src[lexer->cursor];
 }
 
-char advance(Lexer *lexer) {
+char ladvance(Lexer *lexer) {
     if (lexer->cursor >= lexer->length) {
         return '\0';
     }
@@ -18,46 +20,46 @@ char advance(Lexer *lexer) {
 
 Token next_token(Lexer *lexer) {
     while (1) {
-        char c = peek(lexer);
+        char c = lpeek(lexer);
 
         switch (c) {
             case '>':
-                advance(lexer);
+                ladvance(lexer);
                 return (Token){MoveRight, '>'};
 
             case '<':
-                advance(lexer);
+                ladvance(lexer);
                 return (Token){MoveLeft, '<'};
 
             case '+':
-                advance(lexer);
+                ladvance(lexer);
                 return (Token){Increment, '+'};
 
             case '-':
-                advance(lexer);
+                ladvance(lexer);
                 return (Token){Decrement, '-'};
 
             case '.':
-                advance(lexer);
+                ladvance(lexer);
                 return (Token){Output, '.'};
 
             case ',':
-                advance(lexer);
+                ladvance(lexer);
                 return (Token){Input, ','};
 
             case '[':
-                advance(lexer);
+                ladvance(lexer);
                 return (Token){LoopStart, '['};
 
             case ']':
-                advance(lexer);
+                ladvance(lexer);
                 return (Token){LoopEnd, ']'};
 
             case '\0':
                 return (Token){TokenEOF, '\0'};
 
             default:
-                advance(lexer);
+                ladvance(lexer);
                 break;
         }
     }

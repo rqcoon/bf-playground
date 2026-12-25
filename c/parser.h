@@ -1,3 +1,7 @@
+#pragma once
+
+#include "lexer.h"
+
 typedef enum {
     Move,
     Change,

@@ -2,13 +2,35 @@
 #include <stdbool.h>
 
 #include "parser.h"
-#include "lexer.h"
 
-void advance(Parser *parser) {
+void padvance(Parser *parser) {
     parser->current = next_token(parser->lexer);
     if (parser->current.type != TokenEOF) {
         parser->token_idx++;
     }
+}
+
+void free_ilist(InstructionList *list) {
+    if (!list) {
+        return;
+    }
+
+    for (size_t i = 0; i < list->count; i++) {
+        if (list->items[i].type == Loop) {
+            free_ilist(&list->items[i].data.loop);
+        }
+    }
+
+    free(list->items);
+    *list = (InstructionList){0};
+}
+
+void free_program(Program *p) {
+    if (!p) {
+        return;
+    }
+
+    free_ilist(&p->instructions);
 }
 
 bool count_tokens(Lexer *lexer, size_t *count) {
@@ -81,7 +103,7 @@ ParseResult parse_instructions(Parser *parser, InstructionList *out, bool in, si
 
     while (parser->current.type != TokenEOF) {
         Token token = parser->current;
-        advance(parser);
+        padvance(parser);
 
         switch (token.type) {
             case MoveRight:
@@ -120,7 +142,7 @@ ParseResult parse_instructions(Parser *parser, InstructionList *out, bool in, si
                     return PARSE_CAPACITY_EXCEEDED;
                 }
                 break;
-            case LoopStart:
+            case LoopStart: {
                 InstructionList nest = {0};
 
                 ParseResult result = parse_instructions(parser, &nest, true, capacity);
@@ -140,6 +162,7 @@ ParseResult parse_instructions(Parser *parser, InstructionList *out, bool in, si
                 }
 
                 break;
+            }
             
             case LoopEnd:
                 if (!in) {
@@ -176,30 +199,7 @@ ParseResult parse(Lexer *lexer, Program *out) {
         .lexer = lexer
     };
 
-    advance(&parser);
+    padvance(&parser);
 
     return parse_instructions(&parser, &out->instructions, false, token_count);
-}
-
-void free_ilist(InstructionList *list) {
-    if (!list) {
-        return;
-    }
-
-    for (size_t i = 0; i < list->count; i++) {
-        if (list->items[i].type == Loop) {
-            free_ilist(&list->items[i].data.loop);
-        }
-    }
-
-    free(list->items);
-    *list = (InstructionList){0};
-}
-
-void free_program(Program *p) {
-    if (!p) {
-        return;
-    }
-
-    free_ilist(&p->instructions);
 }
