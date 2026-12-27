@@ -4,8 +4,8 @@
 
 #include "lexer.h"
 #include "parser.h"
-
-#define READ_CAPACITY 64
+#include "fio.h"
+#include "applesilicon_bfdef.h" //todo: other instruction sets
 
 void print_ilist(InstructionList *list);
 
@@ -43,35 +43,6 @@ void print_ilist(InstructionList *list) {
     }
 }
 
-char *r_stream(FILE* fptr, size_t *len) {
-    size_t capacity;
-    capacity = READ_CAPACITY;
-    char *str = malloc(READ_CAPACITY);
-    if (!str) {
-        return NULL;
-    }
-
-    char c;
-    while ((c = fgetc(fptr)) != EOF) {
-        if (*len + 1 >= capacity) {
-            capacity *= 2;
-            char *tmp = realloc(str, capacity);
-            if (!tmp) {
-                free(str);
-                return NULL;
-            }
-
-            str = tmp;
-        }
-
-        str[(*len)++] = (char)c;
-    }
-
-    str[(*len)] = '\0';
-
-    return str;
-}
-
 Lexer new_lexer(char *str, size_t len) {
     Lexer l = (Lexer){
         .length = len,
@@ -88,7 +59,7 @@ int do_shit(char* fpath) {
     FILE* fptr = fopen(fpath, "r");
     if (!fptr) exit(-1);
 
-    char *src = r_stream(fptr, &len);
+    char *src = fio_rstream(fptr, &len);
     Lexer l = new_lexer(src, len);
 
     printf("Lexer --\n src: %s\n len: %zu\n", l.src, l.length);
